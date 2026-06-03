@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Under the Same Sky ❤️</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, .serif-text {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .note-text {
+            font-family: 'Caveat', cursive;
+        }
+
+        /* Sky Layers for smooth transitions */
+        .sky-layer {
+            transition: opacity 1.5s ease-in-out;
+            opacity: 0;
+            z-index: 0;
+        }
+        .sky-layer.active {
+            opacity: 1;
+        }
+
+        /* Gradients for different skies */
+        .bg-friendship { background: linear-gradient(to bottom, #0f172a, #1e1b4b, #000000); }
+        .bg-falling { background: linear-gradient(to bottom, #2e1065, #4c1d95, #171717); }
+        .bg-distance { background: linear-gradient(to bottom, #09090b, #18181b, #000000); }
+        .bg-reconnect { background: linear-gradient(to bottom, #1e3a8a, #0f766e, #000000); }
+        .bg-love { background: linear-gradient(to bottom, #831843, #be185d, #27041a); }
+        .bg-100th { background: linear-gradient(to bottom, #4a044e, #9d174d, #f43f5e); }
+
+        /* Animations */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle infinite ease-in-out;
+        }
+
+        @keyframes shooting-star {
+            0% { transform: translateX(0) translateY(0) rotate(45deg); opacity: 1; }
+            100% { transform: translateX(-1000px) translateY(1000px) rotate(45deg); opacity: 0; }
+        }
+        .shooting-star {
+            position: absolute;
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 100%);
+            animation: shooting-star 3s linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes bloom {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: scale(1) rotate(15deg); opacity: 0.8; }
+        }
+        .flower {
+            animation: bloom 4s ease-out forwards;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #4c1d95; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
+
+        /* Fade in on scroll */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Glassmorphism for cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Hidden interactive star pulse */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(253, 224, 71, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(253, 224, 71, 1); }
+        }
+        .hidden-star {
+            cursor: pointer;
+            background-color: #fde047; /* Yellow-300 */
+            animation: pulse-glow 2s infinite;
+            z-index: 40;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-pink-500 selection:text-white">
+
+    <!-- Fixed Backgrounds -->
+    <div class="fixed inset-0 pointer-events-none" style="z-index: -2;">
+        <div id="sky-friendship" class="sky-layer active absolute inset-0 bg-friendship"></div>
+        <div id="sky-falling" class="sky-layer absolute inset-0 bg-falling"></div>
+        <div id="sky-distance" class="sky-layer absolute inset-0 bg-distance"></div>
+        <div id="sky-reconnect" class="sky-layer absolute inset-0 bg-reconnect"></div>
+        <div id="sky-love" class="sky-layer absolute inset-0 bg-love"></div>
+        <div id="sky-100th" class="sky-layer absolute inset-0 bg-100th"></div>
+    </div>
+
+    <!-- Stars Container -->
+    <div id="stars-container" class="fixed inset-0 pointer-events-none" style="z-index: -1;"></div>
+
+    <!-- Audio Element (Placeholder soothing music, swap src for JVKE - "her" if hosted locally) -->
+    <audio id="bg-music" loop>
+        <source src="rohit/bgmusic.mpeg" type="audio/mpeg">
+    </audio>
+
+    <!-- Landing Page -->
+    <div id="landing-page" class="fixed inset-0 flex flex-col items-center justify-center z-50 bg-black/80 backdrop-blur-sm transition-opacity duration-1000">
+        
+        <!-- Blooming flowers background on landing -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-30" id="landing-flowers">
+            <!-- Flowers generated by JS -->
+        </div>
+
+        <h1 class="text-5xl md:text-7xl font-bold mb-4 text-center tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-pink-300 to-purple-400 floating">
+            Under the Same Sky
+        </h1>
+        <p class="text-lg md:text-xl text-gray-300 mb-12 note-text text-2xl">A story that began 100 days ago...</p>
+
+        <!-- Countdown -->
+        <div class="grid grid-cols-4 gap-4 text-center mb-12">
+            <div class="glass-card p-4 rounded-xl">
+                <div id="cd-days" class="text-4xl md:text-5xl font-semibold">00</div>
+                <div class="text-xs uppercase tracking-widest text-gray-400 mt-2">Days</div>
+            </div>
+            <div class="glass-card p-4 rounded-xl">
+                <div id="cd-hours" class="text-4xl md:text-5xl font-semibold">00</div>
+                <div class="text-xs uppercase tracking-widest text-gray-400 mt-2">Hours</div>
+            </div>
+            <div class="glass-card p-4 rounded-xl">
+                <div id="cd-mins" class="text-4xl md:text-5xl font-semibold">00</div>
+                <div class="text-xs uppercase tracking-widest text-gray-400 mt-2">Mins</div>
+            </div>
+            <div class="glass-card p-4 rounded-xl">
+                <div id="cd-secs" class="text-4xl md:text-5xl font-semibold">00</div>
+                <div class="text-xs uppercase tracking-widest text-gray-400 mt-2">Secs</div>
+            </div>
+        </div>
+
+        <!-- Open Button -->
+        <button id="open-btn" class="relative group px-10 py-4 bg-white/10 border border-white/30 rounded-full text-xl uppercase tracking-widest overflow-hidden transition-all duration-500 hover:bg-white/20 hover:scale-105 hover:shadow-[0_0_30px_rgba(236,72,153,0.5)]">
+            <span id="open-text">Open 🌸</span>
+            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
+        </button>
+        <p id="lock-message" class="mt-6 text-pink-400 note-text text-2xl opacity-0 transition-opacity duration-300">Not yet 🌸. The flowers are still blooming.</p>
+
+       
+    </div>
+
+    <!-- Toast Notification Container for Messages -->
+    <div id="toast-container" class="fixed top-10 left-1/2 transform -translate-x-1/2 z-50 flex flex-col items-center pointer-events-none"></div>
+
+    <!-- Main Content (Hidden initially) -->
+    <main id="main-content" class="hidden relative z-10 w-full max-w-4xl mx-auto px-6 py-20">
+        
+        <!-- Opening -->
+        <section class="min-h-screen flex items-center justify-center fade-in-section chapter" data-sky="sky-friendship">
+            <div class="text-center glass-card p-10 md:p-16 rounded-3xl w-full">
+                <h2 class="text-3xl md:text-5xl mb-6 text-pink-200">The Hundredth Bloom</h2>
+                <p class="text-xl md:text-3xl serif-text leading-relaxed">"100 days ago, under this sky, our story began."</p>
+                <div class="mt-8 text-sm text-gray-400 note-text text-xl">🌸 "Didn't use your pictures in this because you said :))"</div>
+            </div>
+        </section>
+
+        <!-- Title -->
+        <div class="text-center my-32 fade-in-section">
+            <h1 class="text-5xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-rose-600 mb-4">📅 Our Love Timeline ❤️</h1>
+            <div class="w-24 h-1 bg-pink-500 mx-auto rounded-full"></div>
+        </div>
+
+        <!-- Chapter 1 -->
+        <section class="min-h-[80vh] flex items-center fade-in-section chapter" data-sky="sky-friendship">
+            <div class="w-full glass-card p-8 md:p-12 rounded-3xl border-l-4 border-l-blue-400">
+                <h3 class="text-sm uppercase tracking-widest text-blue-400 mb-2">Chapter 1</h3>
+                <h2 class="text-3xl md:text-4xl mb-6">The Beginning</h2>
+                <p class="text-lg md:text-xl text-gray-300 leading-relaxed">We started as friends.</p>
+            </div>
+        </section>
+
+        <!-- Chapter 2 -->
+        <section class="min-h-[80vh] flex items-center justify-end fade-in-section chapter" data-sky="sky-friendship">
+            <div class="w-full md:w-4/5 glass-card p-8 md:p-12 rounded-3xl border-r-4 border-r-indigo-400 text-right">
+                <h3 class="text-sm uppercase tracking-widest text-indigo-400 mb-2">Chapter 2</h3>
+                <h2 class="text-3xl md:text-4xl mb-6">The First Message</h2>
+                <p class="text-lg md:text-xl text-gray-300 leading-relaxed mb-4">Our first chat began with a simple message:</p>
+                <div class="inline-block bg-white/10 rounded-2xl p-4 mb-4 text-left">
+                    <p class="font-mono text-pink-300 text-lg">"Comment 🔪"</p>
+                </div>
+                <p class="text-lg text-gray-400">Asking you to comment on my LinkedIn post.</p>
+            </div>
+        </section>
+
+        <!-- Chapter 3 -->
+        <section class="min-h-screen flex items-center fade-in-section chapter" data-sky="sky-falling">
+            <div class="w-full glass-card p-8 md:p-12 rounded-3xl border-l-4 border-l-purple-400">
+                <h3 class="text-sm uppercase tracking-widest text-purple-400 mb-2">Chapter 3</h3>
+                <h2 class="text-3xl md:text-4xl mb-6">Playful Days</h2>
+                
+                <p class="text-lg md:text-xl text-gray-300 leading-relaxed mb-6">We were always teasing each other and snatching each other's phones.</p>
+                <div class="bg-black/40 p-4 rounded-xl border border-white/10 mb-8 inline-block w-full md:w-2/3">
+                    <img src="rohit/PHOTO_01.png" alt="Snatching Phones Memory" class="w-full h-auto rounded-lg shadow-lg opacity-80 hover:opacity-100 transition-opacity">
+                </div>
+
+                <div class="bg-black/40 p-4 rounded-xl border border-white/10 mb-6 inline-block w-full md:w-2/3">
+                    <img src="rohit/PHOTO_02.png" alt="Coin Game Memory" class="w-full h-auto rounded-lg shadow-lg mb-4 opacity-80 hover:opacity-100 transition-opacity">
+                    <p class="text-center text-sm text-gray-400 italic">One day, we played a coin game and I placed a coin on your forehead.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chapter 4 -->
+        <section class="min-h-screen flex items-center justify-end fade-in-section chapter" data-sky="sky-falling">
+            <div class="w-full md:w-4/5 glass-card p-8 md:p-12 rounded-3xl border-r-4 border-r-pink-400 text-right">
+                <h3 class="text-sm uppercase tracking-widest text-pink-400 mb-2">Chapter 4</h3>
+                <h2 class="text-3xl md:text-4xl mb-6">The Signs Were Showing</h2>
+                <p class="text-lg md:text-xl text-gray-300 leading-relaxed mb-6">During a classroom presentation, I kept looking at you and blushing.</p>
+                <div class="bg-black/40 p-4 rounded-xl border border-white/10 mb-4 inline-block w-full md:w-2/3">
+                    <img src="rohit/PHOTO_03.png" alt="Blushing Memory" class="w-full h-auto rounded-lg shadow-lg opacity-80 hover:opacity-100 transition-opacity">
+                </div>
+                <p class="text-lg text-pink-300 font-semibold mt-4">Everyone noticed.</p>
+            </div>
+        </section>
+
+        <!-- Chapter 5 & 6 (Distance Begins) -->
+        <section class="min-h-screen flex flex-col justify-center space-y-12 fade-in-section chapter" data-sky="sky-distance">
+            <div class="w-full glass-card p-8 rounded-3xl border-l-4 border-l-gray-500">
+                <h3 class="text-sm uppercase tracking-widest text-gray-400 mb-2">Chapter 5</h3>
+                <h2 class="text-3xl mb-4">The Rumour Era</h2>
+                <p class="text-lg text-gray-300">Soon, the entire class started spreading rumours about us.</p>
+            </div>
+
+            <div class="w-full md:w-4/5 self-end glass-card p-8 rounded-3xl border-r-4 border-r-red-900 text-right">
+                <h3 class="text-sm uppercase tracking-widest text-gray-400 mb-2">Chapter 6</h3>
+                <h2 class="text-3xl mb-4">Cognitiva</h2>
+                <p class="text-lg text-gray-300 mb-4">By the time Cognitiva arrived, we were already not on good terms.</p>
+                <p class="text-lg text-gray-400 italic">During the event, I acted as if you didn't matter to me, even though deep down you did.</p>
+            </div>
+        </section>
+
+        <!-- Chapter 7 -->
+        <section class="min-h-[80vh] flex items-center fade-in-section chapter" data-sky="sky-distance">
+            <div class="w-full text-center p-8">
+                <h3 class="text-sm uppercase tracking-widest text-gray-500 mb-2">Chapter 7</h3>
+                <h2 class="text-4xl md:text-5xl mb-8 text-gray-300">The Distance</h2>
+                <p class="text-xl text-gray-400 leading-relaxed max-w-2xl mx-auto mb-6">After Cognitiva, we blocked each other and stopped talking.</p>
+                <p class="text-lg text-gray-500 serif-text">For a while, it felt like our story had ended before it truly began.</p>
+            </div>
+        </section>
+
+        <!-- Chapter 8 -->
+        <section class="min-h-screen flex items-center justify-center fade-in-section chapter" data-sky="sky-reconnect">
+            <div class="w-full glass-card p-8 md:p-12 rounded-3xl border-t-4 border-t-teal-400 text-center">
+                <h3 class="text-sm uppercase tracking-widest text-teal-400 mb-2">Chapter 8</h3>
+                <h2 class="text-3xl md:text-4xl mb-6">Finding Our Way Back</h2>
+                <p class="text-lg md:text-xl text-gray-300 leading-relaxed mb-8">Despite everything, we somehow found a way to communicate again.</p>
+                
+                <div class="max-w-md mx-auto bg-black/50 border border-teal-900/50 rounded-2xl p-6 text-left shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-12 bg-gray-900 flex items-center px-4">
+                        <span class="text-xs text-gray-400">GPay Chat</span>
+                    </div>
+                    <div class="mt-10 space-y-4">
+                        <p class="text-sm text-gray-300 italic mb-4 text-center">We resolved our misunderstandings through GPay chat when every other platform was blocked.</p>
+                        <div class="bg-teal-900/40 p-3 rounded-lg rounded-tl-none w-3/4"><p class="text-sm">Hey...</p></div>
+                        <div class="bg-blue-900/40 p-3 rounded-lg rounded-tr-none w-3/4 ml-auto text-right"><p class="text-sm">Hi.</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chapter 9 -->
+        <section class="min-h-screen flex items-center fade-in-section chapter" data-sky="sky-reconnect">
+            <div class="w-full glass-card p-8 md:p-12 rounded-3xl border-l-4 border-l-blue-300">
+                <h3 class="text-sm uppercase tracking-widest text-blue-300 mb-2">Chapter 9</h3>
+                <h2 class="text-3xl md:text-4xl mb-6">Navira 2.0</h2>
+                <p class="text-lg md:text-xl text-gray-300 leading-relaxed mb-6">Navira 2.0 became another important chapter in our story.</p>
+                <div class="bg-black/40 p-4 rounded-xl border border-white/10 mb-4 inline-block w-full md:w-2/3">
+                    <img src="rohit/PHOTO_04.png" alt="Navira Memory" class="w-full h-auto rounded-lg shadow-lg opacity-80 hover:opacity-100 transition-opacity">
+                </div>
+                <p class="text-lg text-teal-200 mt-4 note-text text-2xl">A chapter filled with memories, emotions, and moments I'll never forget.</p>
+            </div>
+        </section>
+
+        <!-- Chapter 10 -->
+        <section class="min-h-screen flex flex-col justify-center items-center text-center fade-in-section chapter" data-sky="sky-love">
+            <div class="glass-card p-10 md:p-16 rounded-[3rem] w-full relative overflow-hidden">
+                <div class="absolute inset-0 bg-pink-900/20 mix-blend-overlay"></div>
+                <h3 class="text-sm uppercase tracking-widest text-pink-300 mb-2 relative z-10">Chapter 10</h3>
+                <h2 class="text-4xl md:text-5xl mb-2 relative z-10">The Proposal</h2>
+                <p class="text-pink-400 font-mono mb-8 relative z-10">15 January 2026</p>
+                
+                <p class="text-xl md:text-2xl text-gray-100 leading-relaxed mb-6 relative z-10 serif-text">
+                    "I finally gathered the courage to tell you how I felt. <br>
+                    I confessed my feelings and asked you to be a part of my life."
+                </p>
+                <div class="mt-8 bg-black/60 border border-pink-500/30 rounded-2xl p-6 max-w-sm mx-auto relative z-10">
+                    <p class="text-pink-200 text-sm text-left mb-2">You</p>
+                    <div class="bg-pink-900/60 p-4 rounded-xl rounded-br-none text-left">
+                        <p class="text-white">I like you. Will you be a part of my life?</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chapter 11 -->
+        <section class="min-h-[80vh] flex items-center justify-end fade-in-section chapter" data-sky="sky-love">
+            <div class="w-full md:w-3/4 text-right">
+                <h3 class="text-sm uppercase tracking-widest text-rose-300 mb-2">Chapter 11</h3>
+                <h2 class="text-3xl md:text-4xl mb-6">The Wait</h2>
+                <p class="text-xl text-gray-300 leading-relaxed mb-4">The days that followed were filled with hope, patience, excitement, and anticipation.</p>
+                <p class="text-lg text-pink-200 mb-2 note-text text-3xl">Every notification felt important.</p>
+                <p class="text-lg text-pink-200 note-text text-3xl">Every day felt longer than usual.</p>
+            </div>
+        </section>
+
+        <!-- Chapter 12 -->
+        <section class="min-h-screen flex items-center justify-center fade-in-section chapter" data-sky="sky-100th">
+            <div class="glass-card p-12 md:p-20 rounded-full w-[90vw] h-[90vw] max-w-2xl max-h-2xl flex flex-col items-center justify-center text-center border-4 border-pink-500/50 shadow-[0_0_50px_rgba(236,72,153,0.3)] relative group">
+                <div class="absolute inset-0 bg-gradient-to-tr from-pink-500/10 to-rose-500/10 rounded-full group-hover:scale-105 transition-transform duration-700"></div>
+                <h3 class="text-sm uppercase tracking-widest text-pink-300 mb-2 z-10">Chapter 12</h3>
+                <h2 class="text-4xl md:text-5xl mb-2 z-10">The Best Answer</h2>
+                <p class="text-pink-300 font-mono mb-8 z-10">25 February 2026</p>
+                
+                <p class="text-xl text-gray-200 mb-6 z-10">You said:</p>
+                <div class="text-6xl md:text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-pink-500 mb-8 z-10 floating">
+                    "YES ❤️"
+                </div>
+                <p class="text-xl text-pink-100 serif-text italic z-10">And in that moment, everything changed.</p>
+            </div>
+        </section>
+
+        <!-- 100 Days Later -->
+        <section class="min-h-[120vh] flex flex-col items-center justify-center text-center fade-in-section chapter relative" data-sky="sky-100th">
+            <!-- Extra celebration stars will be spawned here by JS -->
+            <h1 class="text-5xl md:text-7xl font-bold text-white mb-12 drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]">❤️ 100 Days Later ❤️</h1>
+            
+            <div class="max-w-3xl space-y-6 text-xl md:text-2xl leading-relaxed text-gray-100 serif-text">
+                <p>And just like that...</p>
+                <p>We reached 100 days.</p>
+                <p>100 days since the beginning of us.</p>
+                <p class="text-pink-200">100 days of laughter, memories, misunderstandings, growth, patience, and love.</p>
+                <p>Today, as we celebrate this milestone, I'm grateful for every chapter that brought us here.</p>
+                
+                <div class="my-16 h-px w-3/4 bg-gradient-to-r from-transparent via-pink-500 to-transparent mx-auto"></div>
+                
+                <p class="font-semibold">This isn't the end of our timeline.</p>
+                <p class="note-text text-4xl text-pink-300 mt-8">It's only the first 100 days of a story that I hope continues for a very long time.</p>
+                <div class="mt-12 text-6xl floating">❤️</div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Constants & Variables
+        const TARGET_DATE = new Date("June 6, 2026 23:11:00").getTime();
+        
+
+        // Elements
+        const openBtn = document.getElementById('open-btn');
+        const lockMessage = document.getElementById('lock-message');
+        const landingPage = document.getElementById('landing-page');
+        const mainContent = document.getElementById('main-content');
+        const bgMusic = document.getElementById('bg-music');
+        const toastContainer = document.getElementById('toast-container');
+        
+
+        // Hidden Messages
+        const hiddenMessages = [
+            "I still remember waiting for your messages.",
+            "You looked cute when you were pretending to be angry.",
+            "I fell for you much earlier than you think.",
+            "Thank you for staying.",
+            "You became my favourite notification."
+        ];
+
+        // Scattered Love Notes
+        const loveNotes = [
+            "You make ordinary days feel special.",
+            "You are my favourite chapter.",
+            "Home feels like wherever you are.",
+            "I'd choose you again.",
+            "Thank you for every little moment.",
+            "The best thing that happened in these 100 days is us."
+        ];
+
+        // 1. Countdown Logic
+        function updateCountdown() {
+            const now = new Date().getTime();
+            
+            // If in demo lock mode, force the difference to be positive
+            const distance = TARGET_DATE - now;
+
+            if (distance <= 0) {
+                // Time has passed!
+                document.getElementById('cd-days').innerText = "00";
+                document.getElementById('cd-hours').innerText = "00";
+                document.getElementById('cd-mins').innerText = "00";
+                document.getElementById('cd-secs').innerText = "00";
+                
+                openBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                openBtn.disabled = false;
+                lockMessage.classList.remove('opacity-100');
+                lockMessage.classList.add('opacity-0');
+            } else {
+                // Calculate time
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById('cd-days').innerText = days.toString().padStart(2, '0');
+                document.getElementById('cd-hours').innerText = hours.toString().padStart(2, '0');
+                document.getElementById('cd-mins').innerText = minutes.toString().padStart(2, '0');
+                document.getElementById('cd-secs').innerText = seconds.toString().padStart(2, '0');
+
+                // Disable button
+                openBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                openBtn.disabled = true;
+            }
+        }
+        
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        
+
+        // 3. Open Button Interaction
+        openBtn.addEventListener('click', () => {
+            if (openBtn.disabled) {
+                lockMessage.classList.remove('opacity-0');
+                lockMessage.classList.add('opacity-100');
+                setTimeout(() => {
+                    lockMessage.classList.remove('opacity-100');
+                    lockMessage.classList.add('opacity-0');
+                }, 3000);
+                return;
+            }
+
+            // Unlocked: Start Experience
+            landingPage.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                landingPage.style.display = 'none';
+                mainContent.classList.remove('hidden');
+                
+                // Try to play audio (Browsers require user interaction, which just happened)
+                bgMusic.volume = 0.5;
+                bgMusic.play().catch(e => console.log("Audio play prevented by browser:", e));
+                
+                // Re-trigger scroll spy to ensure first chapter is visible
+                window.dispatchEvent(new Event('scroll'));
+            }, 1000);
+        });
+
+        // 4. Background Stars Generation
+        const starsContainer = document.getElementById('stars-container');
+        function createStars() {
+            const numStars = 200;
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                // Random position
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                // Random size
+                const size = Math.random() * 3 + 1;
+                // Random animation delay
+                const delay = Math.random() * 5;
+                
+                star.style.left = `${x}vw`;
+                star.style.top = `${y}vh`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.animationDelay = `${delay}s`;
+                star.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // 5. Shooting Stars
+        setInterval(() => {
+            if (Math.random() > 0.5) { // 50% chance every 3 seconds
+                const shooting = document.createElement('div');
+                shooting.classList.add('shooting-star');
+                shooting.style.left = `${Math.random() * 100}vw`;
+                shooting.style.top = `-10px`;
+                starsContainer.appendChild(shooting);
+                setTimeout(() => shooting.remove(), 3000);
+            }
+        }, 3000);
+
+        // 6. Hidden Interactive Stars
+        function createHiddenStars() {
+            hiddenMessages.forEach((msg, index) => {
+                const hStar = document.createElement('div');
+                hStar.classList.add('star', 'hidden-star');
+                
+                // Position randomly but mostly within the content scroll area
+                // Using absolute positioning within the body
+                const x = Math.random() * 80 + 10; // 10% to 90% width
+                const y = Math.random() * 80 + 10; // 10% to 90% height
+                
+                hStar.style.left = `${x}vw`;
+                // To distribute across scroll height, we use absolute fixed viewport positioning but they re-generate or just stick to viewport. 
+                // Better approach: Fixed to viewport but only show occasionally, or attach to main-content randomly.
+                // Let's attach them to the main content absolute height
+                
+                hStar.style.width = '8px';
+                hStar.style.height = '8px';
+                
+                hStar.addEventListener('click', () => showToast(`⭐ ${msg}`));
+                starsContainer.appendChild(hStar);
+            });
+        }
+
+        // Toast Notification System
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'bg-white/10 backdrop-blur-md border border-yellow-300/30 text-yellow-100 px-6 py-3 rounded-full shadow-2xl mb-3 transform transition-all duration-500 translate-y-[-20px] opacity-0 note-text text-2xl';
+            toast.innerText = message;
+            toastContainer.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('translate-y-[-20px]', 'opacity-0');
+            }, 50);
+
+            // Animate out
+            setTimeout(() => {
+                toast.classList.add('translate-y-[-20px]', 'opacity-0');
+                setTimeout(() => toast.remove(), 500);
+            }, 4000);
+        }
+
+        // 7. Scattered Love Notes
+        function scatterLoveNotes() {
+            const chapters = document.querySelectorAll('.chapter');
+            loveNotes.forEach((note, i) => {
+                if(chapters[i+1]) { // Attach to random chapters
+                    const noteEl = document.createElement('div');
+                    noteEl.className = 'absolute note-text text-2xl text-pink-300/40 transform -rotate-12 pointer-events-none floating';
+                    
+                    // Random placement within chapter
+                    const isLeft = Math.random() > 0.5;
+                    if(isLeft) {
+                        noteEl.style.left = `${Math.random() * 10 + 5}%`;
+                    } else {
+                        noteEl.style.right = `${Math.random() * 10 + 5}%`;
+                    }
+                    noteEl.style.top = `${Math.random() * 80 + 10}%`;
+                    noteEl.innerText = note;
+                    
+                    chapters[i+1].style.position = 'relative';
+                    chapters[i+1].appendChild(noteEl);
+                }
+            });
+        }
+
+        // 8. Scroll Spy for Sky Transitions and Fade-Ins
+        function initScrollSpy() {
+            const fadeSections = document.querySelectorAll('.fade-in-section');
+            const skyLayers = document.querySelectorAll('.sky-layer');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.4 // Trigger when 40% of chapter is visible
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // Fade in content
+                        entry.target.classList.add('is-visible');
+                        
+                        // Change Sky Background
+                        const targetSky = entry.target.getAttribute('data-sky');
+                        if (targetSky) {
+                            skyLayers.forEach(layer => {
+                                if(layer.id === targetSky) {
+                                    layer.classList.add('active');
+                                } else {
+                                    layer.classList.remove('active');
+                                }
+                            });
+                        }
+                    }
+                });
+            }, observerOptions);
+
+            fadeSections.forEach(section => {
+                observer.observe(section);
+            });
+        }
+
+        // 9. Landing Page Flowers
+        function spawnLandingFlowers() {
+            const container = document.getElementById('landing-flowers');
+            const flowerEmojis = ['🌸', '🌺', '🌷', '💮'];
+            
+            setInterval(() => {
+                if(landingPage.style.display === 'none') return; // Stop if closed
+
+                const flower = document.createElement('div');
+                flower.innerText = flowerEmojis[Math.floor(Math.random() * flowerEmojis.length)];
+                flower.className = 'absolute text-4xl flower';
+                flower.style.left = `${Math.random() * 100}vw`;
+                flower.style.top = `${Math.random() * 100}vh`;
+                
+                container.appendChild(flower);
+                
+                setTimeout(() => flower.remove(), 4000);
+            }, 800);
+        }
+
+        // Initialize Everything
+        window.addEventListener('DOMContentLoaded', () => {
+            createStars();
+            createHiddenStars();
+            scatterLoveNotes();
+            initScrollSpy();
+            spawnLandingFlowers();
+        });
+
+    </script>
+</body>
+</html>
